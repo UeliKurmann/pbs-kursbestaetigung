@@ -1,6 +1,5 @@
 package ch.pbs.benevole.renderer.pdf;
 
-import ch.pbs.benevole.renderer.core.Factory;
 import ch.pbs.benevole.renderer.core.ListElement;
 import ch.pbs.benevole.renderer.core.NameValue;
 import ch.pbs.benevole.renderer.core.PdfDocument;
@@ -9,6 +8,8 @@ import ch.pbs.benevole.renderer.core.PdfText;
 import ch.pbs.benevole.renderer.core.PdfText.Style;
 import ch.pbs.benevole.renderer.core.TemplateEngine;
 import com.google.common.collect.Lists;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
 import org.openpdf.text.DocumentException;
@@ -27,6 +28,8 @@ import static ch.pbs.benevole.renderer.pdf.ElementFactory.createH2Paragraph;
 import static ch.pbs.benevole.renderer.pdf.ElementFactory.createList;
 import static ch.pbs.benevole.renderer.pdf.ElementFactory.createNameValueTable;
 
+/** Holds the state of a single document, therefore {@link Dependent}. */
+@Dependent
 public class PdfDocumentImpl implements PdfDocument {
 
 	private final Document document;
@@ -34,8 +37,9 @@ public class PdfDocumentImpl implements PdfDocument {
 	private final TemplateEngine engine;
 	private final PdfWriter pdfWriter;
 
-	private PdfDocumentImpl() throws PdfDocumentException {
-		this.engine = Factory.get().getTemplateEngine();
+	@Inject
+	PdfDocumentImpl(final TemplateEngine engine) {
+		this.engine = engine;
 		try {
 			document = new Document();
 			document.setMargins(87, 40, 10, 20);
@@ -44,15 +48,7 @@ public class PdfDocumentImpl implements PdfDocument {
 			setPassword(pdfWriter);
 			document.open();
 		} catch (final DocumentException e) {
-			throw PdfDocumentException.create("Error creating document.", e);
-		}
-	}
-
-	public static PdfDocument create() {
-		try {
-			return new PdfDocumentImpl();
-		} catch (final PdfDocumentException e) {
-			throw new RuntimeException(e);
+			throw new IllegalStateException("Error creating document.", e);
 		}
 	}
 
