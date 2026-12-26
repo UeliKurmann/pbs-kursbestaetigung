@@ -15,7 +15,8 @@ TAG=$(git rev-parse --short HEAD)
 export TAG
 
 echo "Baue benevole-renderer:$TAG ..."
-docker compose -f docker-compose-test.yml build
+# --pull: always use the latest base images, including their security updates
+docker compose -f docker-compose-test.yml build --pull
 
 echo "Starte Test-Instanz ..."
 if ! docker compose -f docker-compose-test.yml up -d --wait --wait-timeout 120; then
