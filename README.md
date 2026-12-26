@@ -17,6 +17,8 @@ Prometheus
 ---
 Prometheus scrap url `http://localhost:8081/prometheus-metrics`
 
+Number of PDF requests per day: `sum(increase(benevole_pdf_requests_total[1d]))`
+
 Configuration
 ---
 The application is based on Quarkus. The configuration is in `src/main/resources/application.properties`.

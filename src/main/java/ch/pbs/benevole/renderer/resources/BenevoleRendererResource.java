@@ -22,6 +22,9 @@ public class BenevoleRendererResource {
 	@Inject
 	Renderer renderer;
 
+	@Inject
+	PdfRequestCounter pdfRequestCounter;
+
 	public BenevoleRendererResource() {
 		// default constructor.
 	}
@@ -31,6 +34,7 @@ public class BenevoleRendererResource {
 	@Produces("application/pdf")
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response getPdfFromJson(@PathParam("kurs") String kurs, @PathParam("lang") String lang, KursParameterJson kpj) {
+		pdfRequestCounter.increment();
 		LOG.info("Kurs: {}, Sprache: {}", kurs, lang);
 		try {
 			return Response.ok()//
@@ -48,6 +52,7 @@ public class BenevoleRendererResource {
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 	public Response getPdfFromUrlencoded(@PathParam("kurs") String kurs, @PathParam("lang") String lang, @BeanParam KursParameterForm form) {
 		final KursParameterJson kpj = form.toKursParameterJson();
+		pdfRequestCounter.increment();
 		LOG.info("Kurs: {}, Sprache: {}", kurs, lang);
 		try {
 			return Response.ok()//

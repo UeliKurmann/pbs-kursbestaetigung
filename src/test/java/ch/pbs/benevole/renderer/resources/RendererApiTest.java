@@ -101,6 +101,22 @@ public class RendererApiTest {
 		given().get("/healthcheck").then().statusCode(404);
 	}
 
+	@Test
+	public void pdfRequestsAreCounted() {
+		final double before = pdfRequests();
+		given().contentType(ContentType.JSON).body(JSON).post("/kurs/renderer/pdf/basiskurs/de").then().statusCode(200);
+		given().contentType(ContentType.JSON).body(JSON).post("/benevole/renderer/pdf/unknown/de").then().statusCode(500);
+		given().contentType(ContentType.URLENC).formParam("name", "Test").post("/kurs/renderer/pdf/basiskurs/de");
+		given().get("/benevole/demo/pdf/basiskurs/de").then().statusCode(200);
+		assertThat(pdfRequests() - before).isEqualTo(3);
+	}
+
+	private double pdfRequests() {
+		return given().get(metrics).then().statusCode(200).extract().asString().lines()
+				.filter(line -> line.startsWith("benevole_pdf_requests_total"))
+				.mapToDouble(line -> Double.parseDouble(line.substring(line.lastIndexOf(' ') + 1))).findFirst().orElseThrow();
+	}
+
 	private static String pdfText(final ValidatableResponse response) throws IOException {
 		final byte[] pdf = response.statusCode(200).contentType("application/pdf").extract().asByteArray();
 		final PdfReader reader = new PdfReader(pdf);
