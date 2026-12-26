@@ -1,6 +1,5 @@
 package ch.pbs.benevole.renderer.uc.kursbestaetigung;
 
-import ch.pbs.benevole.renderer.core.Factory;
 import ch.pbs.benevole.renderer.core.Language;
 import ch.pbs.benevole.renderer.core.ListElement;
 import ch.pbs.benevole.renderer.core.NameValue;
@@ -14,6 +13,9 @@ import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLText;
 import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLTextAlignment;
 import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLTextStyle;
 import com.google.common.collect.Lists;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@ApplicationScoped
 public class KursDokumentGenerator {
 
 	private final Map<Language, String> translations = Map.of(Language.it, "Movimento Scout Svizzero (MSS)",
@@ -33,9 +36,19 @@ public class KursDokumentGenerator {
 
 	private static final Logger LOG = LoggerFactory.getLogger(KursDokumentGenerator.class);
 
+	@Inject
+	Instance<PdfDocument> documents;
+
 	public ByteArrayOutputStream render(final Language lang, final XMLKursConfig kursConfig, final XMLKursbeschreibung kursbeschreibung,
 			final KursParameter parameter) throws Exception {
-		final PdfDocument document = Factory.get().getPdfDocument();
+		// one new document per rendering
+		try (Instance.Handle<PdfDocument> handle = documents.getHandle()) {
+			return render(handle.get(), lang, kursConfig, kursbeschreibung, parameter);
+		}
+	}
+
+	private ByteArrayOutputStream render(final PdfDocument document, final Language lang, final XMLKursConfig kursConfig,
+			final XMLKursbeschreibung kursbeschreibung, final KursParameter parameter) throws Exception {
 		document.addContext("name", parameter::getName);
 		document.addContext("vorname", parameter::getVorname);
 

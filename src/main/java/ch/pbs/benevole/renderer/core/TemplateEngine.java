@@ -1,6 +1,7 @@
 package ch.pbs.benevole.renderer.core;
 
 import com.google.common.collect.Maps;
+import jakarta.enterprise.context.Dependent;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -9,6 +10,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 
+/** Holds the context of a single document, therefore {@link Dependent}. */
+@Dependent
 public class TemplateEngine {
 
 	private final Map<String, Supplier<String>> context = Maps.newHashMap();

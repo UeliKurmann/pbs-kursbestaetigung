@@ -4,7 +4,8 @@ How to start the "PBS Bénévole Renderer" application
 ---
 
 1. Run `mvn clean install` to build your application
-1. Start application with `java -jar target/benevole-renderer.jar server config.yml`
+1. Start application with `java -jar target/quarkus-app/quarkus-run.jar` (needs the whole directory `target/quarkus-app`)
+1. For development with live reload use `mvn quarkus:dev`
 1. To check that your application is running enter url `http://localhost:8080`
 
 Health Check
@@ -15,6 +16,11 @@ To see your applications health enter url `http://localhost:8081/healthcheck`
 Prometheus
 ---
 Prometheus scrap url `http://localhost:8081/prometheus-metrics`
+
+Configuration
+---
+The application is based on Quarkus. The configuration is in `src/main/resources/application.properties`.
+Runtime settings can be overridden with environment variables, e.g. `QUARKUS_HTTP_PORT` or `QUARKUS_LOG_LEVEL`.
 
 Service 
 ---

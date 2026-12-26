@@ -1,8 +1,6 @@
 package ch.pbs.benevole.renderer.resources;
 
-import com.codahale.metrics.annotation.Counted;
-import com.codahale.metrics.annotation.ResponseMetered;
-import com.codahale.metrics.annotation.Timed;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -15,13 +13,14 @@ import jakarta.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static ch.pbs.benevole.renderer.resources.Renderer.renderPdf;
-
 @Path("/benevole/renderer")
 @Produces(MediaType.APPLICATION_JSON)
 public class BenevoleRendererResource {
 
 	private static final Logger LOG = LoggerFactory.getLogger(BenevoleRendererResource.class);
+
+	@Inject
+	Renderer renderer;
 
 	public BenevoleRendererResource() {
 		// default constructor.
@@ -31,15 +30,12 @@ public class BenevoleRendererResource {
 	@Path("/pdf/{kurs}/{lang}")
 	@Produces("application/pdf")
 	@Consumes(MediaType.APPLICATION_JSON)
-	@Timed
-	@Counted
-	@ResponseMetered
 	public Response getPdfFromJson(@PathParam("kurs") String kurs, @PathParam("lang") String lang, KursParameterJson kpj) {
-		LOG.info("Kurs: {}, Sprache: {}, Parameter: {} ", kurs, lang, kpj.toString());
+		LOG.info("Kurs: {}, Sprache: {}", kurs, lang);
 		try {
 			return Response.ok()//
 					.header(HttpHeaders.CONTENT_DISPOSITION, createContentDisposition(kurs)) //
-					.entity(renderPdf(kurs, lang, kpj)).build();
+					.entity(renderer.renderPdf(kurs, lang, kpj)).build();
 		} catch (Exception e) {
 			LOG.error("Could not produce PDF.", e);
 			return Response.serverError().build();
@@ -50,15 +46,13 @@ public class BenevoleRendererResource {
 	@Path("/pdf/{kurs}/{lang}")
 	@Produces("application/pdf")
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-	@Timed
-	@Counted
-	@ResponseMetered
-	public Response getPdfFromUrlencoded(@PathParam("kurs") String kurs, @PathParam("lang") String lang, @BeanParam KursParameterJson kpj) {
-		LOG.info("Kurs: {}, Sprache: {}, Parameter: {} ", kurs, lang, kpj.toString());
+	public Response getPdfFromUrlencoded(@PathParam("kurs") String kurs, @PathParam("lang") String lang, @BeanParam KursParameterForm form) {
+		final KursParameterJson kpj = form.toKursParameterJson();
+		LOG.info("Kurs: {}, Sprache: {}", kurs, lang);
 		try {
 			return Response.ok()//
 					.header(HttpHeaders.CONTENT_DISPOSITION, createContentDisposition(kurs)) //
-					.entity(renderPdf(kurs, lang, kpj)).build();
+					.entity(renderer.renderPdf(kurs, lang, kpj)).build();
 		} catch (Exception e) {
 			LOG.error("Could not produce PDF.", e);
 			return Response.serverError().build();

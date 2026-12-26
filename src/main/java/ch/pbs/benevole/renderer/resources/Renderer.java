@@ -1,5 +1,8 @@
 package ch.pbs.benevole.renderer.resources;
 
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
 import java.io.InputStream;
 
 import ch.pbs.benevole.renderer.core.Language;
@@ -9,9 +12,13 @@ import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLAccessor;
 import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLKursConfig;
 import ch.pbs.benevole.renderer.uc.kursbestaetigung.xml.XMLKursbeschreibung;
 
+@ApplicationScoped
 public class Renderer {
 
-	public static byte[] renderPdf(String kurs, String lang, KursParameterJson kpj) throws Exception {
+	@Inject
+	KursDokumentGenerator generator;
+
+	public byte[] renderPdf(String kurs, String lang, KursParameterJson kpj) throws Exception {
 		XMLKursConfig config = XMLAccessor.readKursConfig(loadConfig(lang));
 		String name = createKursTemplateName(kurs.toLowerCase().trim(), lang.toLowerCase().trim());
 		XMLKursbeschreibung beschreibung = XMLAccessor.readKursbeschreibung(loadKursTemplate(name));
@@ -28,7 +35,7 @@ public class Renderer {
 		parameter.setWohnort(kpj.getWohnort());
 		parameter.setGeburtstag(kpj.getGeburtstag());
 
-		return new KursDokumentGenerator().render(Language.valueOf(lang), config, beschreibung, parameter).toByteArray();
+		return generator.render(Language.valueOf(lang), config, beschreibung, parameter).toByteArray();
 	}
 
 	private static InputStream loadKursTemplate(String name) {

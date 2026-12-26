@@ -1,14 +1,17 @@
 package ch.pbs.benevole.renderer.health;
 
-import com.codahale.metrics.health.HealthCheck;
+import jakarta.enterprise.context.ApplicationScoped;
+import org.eclipse.microprofile.health.HealthCheck;
+import org.eclipse.microprofile.health.HealthCheckResponse;
+import org.eclipse.microprofile.health.Liveness;
 
-public class TemplateHealthCheck extends HealthCheck {
-
-	public TemplateHealthCheck() {
-	}
+@Liveness
+@ApplicationScoped
+public class TemplateHealthCheck implements HealthCheck {
 
 	@Override
-	protected Result check() {
-		return Result.healthy();
+	public HealthCheckResponse call() {
+		return HealthCheckResponse.up("renderer");
 	}
+
 }
